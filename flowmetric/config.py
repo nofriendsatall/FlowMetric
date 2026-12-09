@@ -10,7 +10,7 @@ from flowmetric.paths import PROJECT_ROOT, WEIGHTS_DIR
 
 @dataclass(frozen=True)
 class TrackingConfig:
-    model_name: str = "IDEA-Research/grounding-dino-tiny"
+    model_name: str = "IDEA-Research/grounding-dino-base"
     confidence: float = 0.25
     detector_prompt: str = "person."
     iou: float = 0.5

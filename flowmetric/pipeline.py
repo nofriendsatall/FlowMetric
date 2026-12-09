@@ -738,7 +738,7 @@ def run_hybrid(
             targeted_shortlist=reid_targeted_shortlist,
             targeted_shortlist_size=reid_targeted_shortlist_size,
             part_aware_appearance=reid_part_aware_appearance,
-            tracker_reid=reid_in_tracker,
+            tracker_reid=True,
             offline_graph=reid_offline_graph,
             requested_model=astra_model,
             effort=astra_effort,
@@ -879,7 +879,7 @@ def run_hybrid(
             if reid_context_reranker_shadow
             else reid_appearance_backend
         )
-        sync_stats["tracker_reid_enabled"] = reid_in_tracker
+        sync_stats["tracker_reid_enabled"] = True
         if appearance_stats:
             sync_stats["appearance_embedding"] = appearance_stats
         sync_stats["sampling_strategy"] = (
@@ -1260,7 +1260,7 @@ def main() -> None:
     )
     p.add_argument(
         "--reid-in-tracker", action="store_true",
-        help="enable native appearance association inside BoT-SORT",
+        help="deprecated: StrongSORT always uses OSNet appearance association",
     )
     p.add_argument(
         "--reid-offline-graph", action="store_true",

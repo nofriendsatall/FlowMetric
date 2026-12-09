@@ -330,7 +330,7 @@ def run_hybrid(
     source: Path,
     dest: Path,
     *,
-    model_name: str = "IDEA-Research/grounding-dino-tiny",
+    model_name: str = "IDEA-Research/grounding-dino-base",
     conf: float = 0.25,
     iou: float = 0.5,
     imgsz: int = 1280,
@@ -1149,7 +1149,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--source", type=Path, default=next((ROOT / "data").glob("*.mp4"), None))
     p.add_argument("--out", type=Path, default=ROOT / "data" / "output" / "tracked.mp4")
-    p.add_argument("--model", default="IDEA-Research/grounding-dino-tiny", help="Hugging Face Grounding DINO model ID")
+    p.add_argument("--model", default="IDEA-Research/grounding-dino-base", help="Hugging Face Grounding DINO model ID")
     p.add_argument("--conf", type=float, default=0.25, help="Grounding DINO box and text threshold")
     p.add_argument("--detector-prompt", default="person.", help="Grounding DINO text prompt")
     p.add_argument("--iou", type=float, default=0.5)

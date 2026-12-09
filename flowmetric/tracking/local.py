@@ -105,7 +105,12 @@ def local_track(
         precision=reid_precision,
         batch_size=32,
     )
-    local_tracker = create_tracker("strongsort", reid=reid)
+    tracker = create_tracker(
+        "strongsort",
+        reid=reid,
+        min_conf=0.25,
+        det_thresh=0.25,
+    )
 
     appearance_encoder = None
     if appearance_model is not None:
@@ -168,7 +173,7 @@ def local_track(
             else:
                 detections = np.empty((0, 6), dtype=np.float32)
 
-            tracked = local_tracker.update(detections, frame)
+            tracked = tracker.update(detections, frame)
             tracked = (
                 np.asarray(tracked, dtype=np.float32)
                 if tracked is not None

@@ -127,14 +127,23 @@ def validate_tracklet_reid_response(
             assigned.add(tracklet_id)
 
     for tracklet_id in abstained:
-        if (
-            isinstance(tracklet_id, bool)
-            or not isinstance(tracklet_id, int)
-            or tracklet_id not in expected
-        ):
-            raise AstraResponseError(f"unknown abstained tracklet id {tracklet_id!r}")
+        if isinstance(tracklet_id, bool) or not isinstance(tracklet_id, int):
+            raise AstraResponseError(
+                f"malformed abstained tracklet id {tracklet_id!r}"
+            )
+
+        if tracklet_id not in expected:
+            print(
+                f"WARNING: Astra returned unknown abstained tracklet "
+                f"{tracklet_id}; ignoring it"
+            )
+            continue
+
         if tracklet_id in assigned:
-            raise AstraResponseError(f"tracklet id {tracklet_id} was assigned more than once")
+            raise AstraResponseError(
+                f"tracklet id {tracklet_id} was assigned more than once"
+            )
+
         assigned.add(tracklet_id)
     missing = expected - assigned
     if missing:

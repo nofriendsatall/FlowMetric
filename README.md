@@ -6,7 +6,7 @@ FlowMetric анализирует видео зала кафе со статич
 
 Проект состоит из четырёх основных этапов:
 
-1. Grounding DINO Tiny (`IDEA-Research/grounding-dino-tiny`) находит людей по
+1. Grounding DINO Base (`IDEA-Research/grounding-dino-base`) находит людей по
    текстовому запросу `person.`, а BoxMOT StrongSORT связывает обнаружения между
    соседними кадрами с помощью OSNet appearance ReID.
 2. Модель GPT-6 Astra получает изображения с сеткой миниатюр («контактные
@@ -58,7 +58,7 @@ FlowMetric анализирует видео зала кафе со статич
 
 ## Детектор и локальный трекер
 
-По умолчанию используются Grounding DINO Tiny и StrongSORT из BoxMOT:
+По умолчанию используются Grounding DINO Base и StrongSORT из BoxMOT:
 
 ```bash
 python track.py --source data/video.mp4 --device cuda

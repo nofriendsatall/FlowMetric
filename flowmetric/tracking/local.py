@@ -7,10 +7,6 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from ultralytics import YOLO
-
-from flowmetric.paths import weights_path
-
 
 def apply_tracker_appearance_bonus(
     motion_distances: np.ndarray,

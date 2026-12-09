@@ -10,11 +10,12 @@ from flowmetric.paths import PROJECT_ROOT, WEIGHTS_DIR
 
 @dataclass(frozen=True)
 class TrackingConfig:
-    model_name: str = "yolo11s.pt"
-    confidence: float = 0.1
+    model_name: str = "IDEA-Research/grounding-dino-tiny"
+    confidence: float = 0.25
+    detector_prompt: str = "person."
     iou: float = 0.5
     image_size: int = 1280
-    tracker: str = str(PROJECT_ROOT / "config" / "botsort_recall.yaml")
+    tracker: str = "strongsort"
     device: str = "auto"
 
 

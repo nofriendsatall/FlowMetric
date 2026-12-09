@@ -330,12 +330,13 @@ def run_hybrid(
     source: Path,
     dest: Path,
     *,
-    model_name: str = "yolo11s.pt",
-    conf: float = 0.1,
+    model_name: str = "IDEA-Research/grounding-dino-tiny",
+    conf: float = 0.25,
     iou: float = 0.5,
     imgsz: int = 1280,
-    tracker: str = str(ROOT / "config" / "botsort_recall.yaml"),
+    tracker: str = "strongsort",
     device: str = "auto",
+    detector_prompt: str = "person.",
     camera: Path | None = None,
     tables: Path | None = None,
     gt: Path | None = None,
@@ -609,18 +610,14 @@ def run_hybrid(
         tables_path=tables,
     )
 
-    effective_tracker = (
-        str(ROOT / "config" / "botsort_reid.yaml")
-        if reid_in_tracker
-        else tracker
-    )
     print(
-        f"[1/4] local detect+track: {model_name} @ {imgsz} + {effective_tracker} "
-        f"on {compute_device}"
+        f"[1/4] local detect+track: Grounding DINO {model_name} "
+        f"({detector_prompt}) + BoxMOT {tracker} on {compute_device}"
     )
     lp = local_track(
         source, model_name=model_name, conf=conf, iou=iou, imgsz=imgsz,
-        tracker=effective_tracker, sample_fps=sample_fps if use_astra else 0,
+        tracker=tracker, detector_prompt=detector_prompt,
+        sample_fps=sample_fps if use_astra else 0,
         device=compute_device,
         appearance_model=(
             reid_appearance_model
@@ -741,7 +738,7 @@ def run_hybrid(
             targeted_shortlist=reid_targeted_shortlist,
             targeted_shortlist_size=reid_targeted_shortlist_size,
             part_aware_appearance=reid_part_aware_appearance,
-            tracker_reid=reid_in_tracker,
+            tracker_reid=True,
             offline_graph=reid_offline_graph,
             requested_model=astra_model,
             effort=astra_effort,
@@ -882,7 +879,7 @@ def run_hybrid(
             if reid_context_reranker_shadow
             else reid_appearance_backend
         )
-        sync_stats["tracker_reid_enabled"] = reid_in_tracker
+        sync_stats["tracker_reid_enabled"] = True
         if appearance_stats:
             sync_stats["appearance_embedding"] = appearance_stats
         sync_stats["sampling_strategy"] = (
@@ -1087,6 +1084,7 @@ def run_pipeline(config: PipelineConfig) -> dict[str, Any]:
         imgsz=tracking.image_size,
         tracker=tracking.tracker,
         device=tracking.device,
+        detector_prompt=tracking.detector_prompt,
         camera=config.camera,
         tables=config.tables,
         gt=config.ground_truth,
@@ -1151,14 +1149,16 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--source", type=Path, default=next((ROOT / "data").glob("*.mp4"), None))
     p.add_argument("--out", type=Path, default=ROOT / "data" / "output" / "tracked.mp4")
-    p.add_argument("--model", default="yolo11s.pt")
-    p.add_argument("--conf", type=float, default=0.1)
+    p.add_argument("--model", default="IDEA-Research/grounding-dino-tiny", help="Hugging Face Grounding DINO model ID")
+    p.add_argument("--conf", type=float, default=0.25, help="Grounding DINO box and text threshold")
+    p.add_argument("--detector-prompt", default="person.", help="Grounding DINO text prompt")
     p.add_argument("--iou", type=float, default=0.5)
     p.add_argument("--imgsz", type=int, default=1280, help="detector input size")
     p.add_argument(
         "--tracker",
-        default=str(ROOT / "config" / "botsort_recall.yaml"),
-        help="Ultralytics tracker YAML; the default keeps low-confidence distant people",
+        default="strongsort",
+        choices=["strongsort"],
+        help="BoxMOT tracker (StrongSORT uses OSNet appearance ReID)",
     )
     p.add_argument(
         "--device", default="auto",
@@ -1260,7 +1260,7 @@ def main() -> None:
     )
     p.add_argument(
         "--reid-in-tracker", action="store_true",
-        help="enable native appearance association inside BoT-SORT",
+        help="deprecated: StrongSORT always uses OSNet appearance association",
     )
     p.add_argument(
         "--reid-offline-graph", action="store_true",
@@ -1499,6 +1499,7 @@ def main() -> None:
             tracking=TrackingConfig(
                 model_name=args.model,
                 confidence=args.conf,
+                detector_prompt=args.detector_prompt,
                 iou=args.iou,
                 image_size=args.imgsz,
                 tracker=args.tracker,

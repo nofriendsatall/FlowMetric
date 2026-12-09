@@ -6,9 +6,9 @@ FlowMetric анализирует видео зала кафе со статич
 
 Проект состоит из четырёх основных этапов:
 
-1. YOLO11s с входным размером 1280 пикселей находит людей, а BoT-SORT связывает
-   обнаружения между соседними кадрами. Профиль повышенной полноты сохраняет
-   также дальние и низкоуверенные обнаружения.
+1. Grounding DINO Tiny (`IDEA-Research/grounding-dino-tiny`) находит людей по
+   текстовому запросу `person.`, а BoxMOT StrongSORT связывает обнаружения между
+   соседними кадрами с помощью OSNet appearance ReID.
 2. Модель GPT-6 Astra получает изображения с сеткой миниатюр («контактные
    листы»), составленные из пронумерованных фрагментов траекторий (в коде —
    `tracklet`). Она связывает только уже существующие локальные идентификаторы,
@@ -56,6 +56,31 @@ FlowMetric анализирует видео зала кафе со статич
 объединения событий камеры и POS описаны в
 [`BUSINESS_METRICS.md`](BUSINESS_METRICS.md).
 
+## Детектор и локальный трекер
+
+По умолчанию используются Grounding DINO Tiny и StrongSORT из BoxMOT:
+
+```bash
+python track.py --source data/video.mp4 --device cuda
+```
+
+Параметры:
+- `--model` — идентификатор Grounding DINO на Hugging Face;
+- `--conf` — порог боксов и текстового сопоставления (по умолчанию `0.25`);
+- `--detector-prompt` — текстовый запрос (по умолчанию `person.`);
+- `--tracker strongsort` — BoxMOT StrongSORT;
+- `--device` — `auto`, `cpu` или `cuda`.
+
+StrongSORT использует OSNet `osnet-x0-25-msmt17` для локального appearance ReID.
+Это отдельный этап от Astra: Astra по-прежнему отвечает за связывание
+tracklet и определение ролей. Параметр `--reid-in-tracker` сохранён как
+совместимый устаревший флаг; StrongSORT всегда включает собственный OSNet.
+
+Установка новых зависимостей выполняется через `pip install -r requirements.txt`.
+BoxMOT распространяется по лицензии AGPL-3.0. Перед включением этой
+зависимости в коммерческий или закрытый продукт проверьте лицензионные
+обязательства для вашего способа использования и распространения.
+
 ## Термины
 
 | Термин в коде | Русское объяснение |
@@ -82,7 +107,7 @@ flowmetric/
   config.py               PipelineConfig и настройки этапов
   device.py               проверенный выбор CPU, Apple MPS или NVIDIA CUDA
   domain/models.py        общие структуры Track, ServiceInterval и Decision
-  tracking/local.py       YOLO и локальное сопровождение людей
+  tracking/local.py       Grounding DINO и BoxMOT StrongSORT
   identity/gallery.py     галереи фрагментов траекторий и схема ReID
   identity/memory.py      ретроспективная память и аудит пересмотров ReID
   identity/sync.py        взвешенное объединение, запреты и отказ от решения

@@ -59,7 +59,7 @@ class LocalPass:
 def local_track(
     source: Path,
     *,
-    model_name: str = "IDEA-Research/grounding-dino-tiny",
+    model_name: str = "IDEA-Research/grounding-dino-base",
     conf: float = 0.25,
     iou: float = 0.5,
     tracker: str = "strongsort",
